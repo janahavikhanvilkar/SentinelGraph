@@ -46,30 +46,34 @@ SentinelGraph/
 │   ├── ARCHITECTURE.md
 │   ├── API_SPEC.md
 │   ├── EVALUATION_REPORT.md
+│   ├── RUN_LOCALLY_WINDOWS.md
 │   └── DEMO_SCRIPT.md
 └── frontend/            # React + TypeScript + Vite + Cytoscape.js SOC console
 ```
 
+
 ## Run Locally
 
-The app runs on your machine: the API uses SQLite and the frontend is served by Vite. Install dependencies once first (internet access or locally cached packages may be needed); after that, it runs locally without external services.
+The app runs entirely on your machine: the API uses SQLite and the frontend is served by Vite. It does not require Docker or an external database for the default setup.
 
-### 1. Start the backend
+- **Windows:** follow the complete [Windows local setup guide](docs/RUN_LOCALLY_WINDOWS.md).
+- **Quick start:** if Python 3.11+, Node.js, and npm are already installed, use the commands below.
 
-In PowerShell from the project folder:
+### Quick start
+
+Backend terminal (from the project folder):
 
 ```powershell
 py -3.11 -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
-uvicorn services.api.app:app --reload --host 127.0.0.1 --port 8000
+Copy-Item .env.example .env
+python -m uvicorn services.api.app:app --reload --env-file .env --host 127.0.0.1 --port 8000
 ```
 
-The API seeds the local SQLite database on first startup. Keep this terminal open.
-
-### 2. Start the frontend
-
-In a second PowerShell terminal from the project folder:
+Frontend terminal (from the project folder):
 
 ```powershell
 cd frontend
@@ -77,9 +81,9 @@ npm install
 npm run dev
 ```
 
-Open the console at `http://localhost:5173`. The API is at `http://localhost:8000` and its interactive docs are at `http://localhost:8000/docs`. Vite proxies API and WebSocket requests to the local backend.
+Open `http://localhost:5173`. The API is at `http://127.0.0.1:8000` and interactive API documentation is at `http://127.0.0.1:8000/docs`. Vite proxies API and WebSocket requests to the local backend.
 
-Narration uses a deterministic local template by default. Leave `LLM_API_KEY` unset to keep runtime offline.
+Keep both terminals open while using the app. Narration uses a deterministic local template by default; leave `LLM_API_KEY` unset to keep runtime offline.
 
 ### 3. Public Dataset Validation Adapters
 
@@ -106,3 +110,5 @@ python -m eval.benchmark_public --lanl-auth /path/to/auth.txt --max-rows 5000
 - [API Specification](docs/API_SPEC.md)
 - [Evaluation Report](docs/EVALUATION_REPORT.md)
 - [3-Minute Demo Script](docs/DEMO_SCRIPT.md)
+
+
