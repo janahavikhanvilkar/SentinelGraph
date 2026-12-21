@@ -1,0 +1,366 @@
+{
+  "generated_at": "2026-12-20T10:58:21.202197Z",
+  "standard": {
+    "profile": "standard",
+    "seed": 42,
+    "total_raw_events": 10012,
+    "normalized_events": 10000,
+    "dropped_malformed_events": 12,
+    "attack_events": 35,
+    "benign_events": 9965,
+    "alert_count": 35,
+    "incident_count": 3,
+    "compression_ratio": 3333.3,
+    "alert_compression_ratio": 285.7,
+    "event_tp": 34,
+    "event_fp": 3,
+    "event_fn": 1,
+    "event_tn": 9962,
+    "event_precision": 0.9189,
+    "event_recall": 0.9714,
+    "event_f1": 0.9444,
+    "event_fpr": 0.0003,
+    "incident_event_precision": 0.9444,
+    "incident_event_recall": 0.9714,
+    "incident_event_f1": 0.9577,
+    "incident_event_fpr": 0.0002,
+    "campaigns_total": 3,
+    "campaigns_detected": 3,
+    "campaign_recall": 1.0,
+    "verified_summaries": 3,
+    "rejected_summary_claims": 0,
+    "detector_breakdown": {
+      "rule_only": 10,
+      "anomaly_only": 5,
+      "drift_only": 0,
+      "multi_layer_corroborated": 20
+    },
+    "graph_stats": {
+      "nodes": 39,
+      "edges": 110,
+      "pruned_edges": 0,
+      "capped_edges": 0
+    },
+    "incidents": [
+      {
+        "incident_id": "INC-76B5090E",
+        "title": "Initial Access to Exfiltration (alice)",
+        "risk_score": 94.7,
+        "tactics": [
+          "Initial Access",
+          "Execution",
+          "Privilege Escalation",
+          "Lateral Movement",
+          "Exfiltration"
+        ],
+        "sources": [
+          "cloud",
+          "database",
+          "endpoint",
+          "idp",
+          "web"
+        ],
+        "alert_count": 12,
+        "event_count": 13
+      },
+      {
+        "incident_id": "INC-EBAEE571",
+        "title": "Initial Access to Exfiltration (svc_deploy)",
+        "risk_score": 90.1,
+        "tactics": [
+          "Initial Access",
+          "Execution",
+          "Privilege Escalation",
+          "Lateral Movement",
+          "Exfiltration"
+        ],
+        "sources": [
+          "cloud",
+          "database",
+          "endpoint",
+          "web"
+        ],
+        "alert_count": 9,
+        "event_count": 9
+      },
+      {
+        "incident_id": "INC-5827CB5E",
+        "title": "Initial Access to Exfiltration (bob.martinez)",
+        "risk_score": 88.2,
+        "tactics": [
+          "Initial Access",
+          "Execution",
+          "Privilege Escalation",
+          "Lateral Movement",
+          "Exfiltration"
+        ],
+        "sources": [
+          "database",
+          "endpoint",
+          "idp",
+          "web"
+        ],
+        "alert_count": 13,
+        "event_count": 14
+      }
+    ],
+    "campaigns": [
+      {
+        "campaign_id": "camp_cloud_pivot",
+        "name": "OAuth Token Replay to Cloud Payroll Exfiltration",
+        "total_attack_events": 13,
+        "alert_covered_events": 12,
+        "incident_covered_events": 12,
+        "event_recall": 0.9231,
+        "detected": true,
+        "matched_incidents": [
+          {
+            "incident_id": "INC-76B5090E",
+            "risk_score": 94.7,
+            "tactics": [
+              "Initial Access",
+              "Execution",
+              "Privilege Escalation",
+              "Lateral Movement",
+              "Exfiltration"
+            ],
+            "overlap_events": 12
+          }
+        ]
+      },
+      {
+        "campaign_id": "camp_cred_stuff",
+        "name": "Credential Stuffing to Web Archive Exfiltration",
+        "total_attack_events": 13,
+        "alert_covered_events": 13,
+        "incident_covered_events": 13,
+        "event_recall": 1.0,
+        "detected": true,
+        "matched_incidents": [
+          {
+            "incident_id": "INC-5827CB5E",
+            "risk_score": 88.2,
+            "tactics": [
+              "Initial Access",
+              "Execution",
+              "Privilege Escalation",
+              "Lateral Movement",
+              "Exfiltration"
+            ],
+            "overlap_events": 13
+          }
+        ]
+      },
+      {
+        "campaign_id": "camp_api_exploit",
+        "name": "API Exploitation to Customer Snapshot Exfiltration",
+        "total_attack_events": 9,
+        "alert_covered_events": 9,
+        "incident_covered_events": 9,
+        "event_recall": 1.0,
+        "detected": true,
+        "matched_incidents": [
+          {
+            "incident_id": "INC-EBAEE571",
+            "risk_score": 90.1,
+            "tactics": [
+              "Initial Access",
+              "Execution",
+              "Privilege Escalation",
+              "Lateral Movement",
+              "Exfiltration"
+            ],
+            "overlap_events": 9
+          }
+        ]
+      }
+    ]
+  },
+  "stealth": {
+    "profile": "stealth",
+    "seed": 42,
+    "total_raw_events": 10012,
+    "normalized_events": 10000,
+    "dropped_malformed_events": 12,
+    "attack_events": 32,
+    "benign_events": 9968,
+    "alert_count": 32,
+    "incident_count": 3,
+    "compression_ratio": 3333.3,
+    "alert_compression_ratio": 312.5,
+    "event_tp": 30,
+    "event_fp": 5,
+    "event_fn": 2,
+    "event_tn": 9963,
+    "event_precision": 0.8571,
+    "event_recall": 0.9375,
+    "event_f1": 0.8955,
+    "event_fpr": 0.0005,
+    "incident_event_precision": 0.9091,
+    "incident_event_recall": 0.9375,
+    "incident_event_f1": 0.9231,
+    "incident_event_fpr": 0.0003,
+    "campaigns_total": 3,
+    "campaigns_detected": 3,
+    "campaign_recall": 1.0,
+    "verified_summaries": 3,
+    "rejected_summary_claims": 0,
+    "detector_breakdown": {
+      "rule_only": 1,
+      "anomaly_only": 15,
+      "drift_only": 0,
+      "multi_layer_corroborated": 16
+    },
+    "graph_stats": {
+      "nodes": 53,
+      "edges": 100,
+      "pruned_edges": 0,
+      "capped_edges": 0
+    },
+    "incidents": [
+      {
+        "incident_id": "INC-EFBB7C0D",
+        "title": "Initial Access to Exfiltration (alice)",
+        "risk_score": 94.7,
+        "tactics": [
+          "Initial Access",
+          "Execution",
+          "Privilege Escalation",
+          "Lateral Movement",
+          "Exfiltration"
+        ],
+        "sources": [
+          "cloud",
+          "database",
+          "endpoint",
+          "idp",
+          "web"
+        ],
+        "alert_count": 11,
+        "event_count": 13
+      },
+      {
+        "incident_id": "INC-EBAEE571",
+        "title": "Initial Access to Exfiltration (svc_deploy)",
+        "risk_score": 91.7,
+        "tactics": [
+          "Initial Access",
+          "Execution",
+          "Privilege Escalation",
+          "Lateral Movement",
+          "Exfiltration"
+        ],
+        "sources": [
+          "cloud",
+          "database",
+          "endpoint",
+          "web"
+        ],
+        "alert_count": 9,
+        "event_count": 9
+      },
+      {
+        "incident_id": "INC-5827CB5E",
+        "title": "Initial Access to Exfiltration (bob.martinez)",
+        "risk_score": 90.7,
+        "tactics": [
+          "Initial Access",
+          "Execution",
+          "Privilege Escalation",
+          "Lateral Movement",
+          "Exfiltration"
+        ],
+        "sources": [
+          "database",
+          "endpoint",
+          "idp",
+          "web"
+        ],
+        "alert_count": 10,
+        "event_count": 11
+      }
+    ],
+    "campaigns": [
+      {
+        "campaign_id": "camp_cloud_pivot",
+        "name": "OAuth Token Replay to Cloud Payroll Exfiltration",
+        "total_attack_events": 13,
+        "alert_covered_events": 11,
+        "incident_covered_events": 11,
+        "event_recall": 0.8462,
+        "detected": true,
+        "matched_incidents": [
+          {
+            "incident_id": "INC-EFBB7C0D",
+            "risk_score": 94.7,
+            "tactics": [
+              "Initial Access",
+              "Execution",
+              "Privilege Escalation",
+              "Lateral Movement",
+              "Exfiltration"
+            ],
+            "overlap_events": 11
+          }
+        ]
+      },
+      {
+        "campaign_id": "camp_cred_stuff",
+        "name": "Credential Stuffing to Web Archive Exfiltration",
+        "total_attack_events": 10,
+        "alert_covered_events": 10,
+        "incident_covered_events": 10,
+        "event_recall": 1.0,
+        "detected": true,
+        "matched_incidents": [
+          {
+            "incident_id": "INC-5827CB5E",
+            "risk_score": 90.7,
+            "tactics": [
+              "Initial Access",
+              "Execution",
+              "Privilege Escalation",
+              "Lateral Movement",
+              "Exfiltration"
+            ],
+            "overlap_events": 10
+          }
+        ]
+      },
+      {
+        "campaign_id": "camp_api_exploit",
+        "name": "API Exploitation to Customer Snapshot Exfiltration",
+        "total_attack_events": 9,
+        "alert_covered_events": 9,
+        "incident_covered_events": 9,
+        "event_recall": 1.0,
+        "detected": true,
+        "matched_incidents": [
+          {
+            "incident_id": "INC-EBAEE571",
+            "risk_score": 91.7,
+            "tactics": [
+              "Initial Access",
+              "Execution",
+              "Privilege Escalation",
+              "Lateral Movement",
+              "Exfiltration"
+            ],
+            "overlap_events": 9
+          }
+        ]
+      }
+    ]
+  },
+  "stealth_delta": {
+    "event_precision_delta": 0.0618,
+    "event_recall_delta": 0.0339,
+    "event_f1_delta": 0.0489,
+    "event_fpr_delta": -0.0002,
+    "incident_precision_delta": 0.0353,
+    "incident_recall_delta": 0.0339,
+    "incident_f1_delta": 0.0346,
+    "incident_fpr_delta": -0.0001,
+    "campaign_recall_delta": 0.0
+  }
+}

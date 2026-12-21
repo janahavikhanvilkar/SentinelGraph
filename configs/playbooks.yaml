@@ -1,0 +1,85 @@
+playbooks:
+  - id: PB-REVOKE-SESSIONS
+    title: Revoke Active Identity Sessions
+    action_type: revoke_sessions
+    tactics:
+      - Initial Access
+      - Privilege Escalation
+    target_entity: user
+    severity_floor: medium
+    approval_required: true
+    description: Invalidate all active IdP refresh tokens, OAuth grants, and SSO sessions for the impacted user identity.
+    blast_radius: Disconnects active browser, CLI, and API sessions for the targeted account; may interrupt legitimate scheduled tasks using user-bound OAuth tokens.
+    rollback_prerequisites:
+      - Confirm identity ownership via out-of-band verification
+      - Require fresh MFA enrollment before issuing new sessions
+      - Restore approved service integration OAuth grants if impacted
+    estimated_disruption: Low (single identity)
+
+  - id: PB-DISABLE-ACCOUNT
+    title: Suspend Compromised User Account
+    action_type: disable_account
+    tactics:
+      - Privilege Escalation
+      - Lateral Movement
+    target_entity: user
+    severity_floor: high
+    approval_required: true
+    description: Temporarily disable directory/IdP sign-in for the user identity and strip elevated group memberships pending investigation.
+    blast_radius: Blocks all interactive and non-interactive authentication for the account; verify account is not a shared break-glass or production service principal.
+    rollback_prerequisites:
+      - Manager and SOC lead sign-off on identity verification
+      - Complete password reset and MFA hardware key re-binding
+      - Review IAM policy diff before re-attaching privileged roles
+    estimated_disruption: Medium (account outage)
+
+  - id: PB-ISOLATE-HOST
+    title: Network-Isolate Endpoint Host
+    action_type: isolate_host
+    tactics:
+      - Execution
+      - Lateral Movement
+    target_entity: host
+    severity_floor: high
+    approval_required: true
+    description: Apply EDR host firewall quarantine restricting all ingress/egress except the management control plane.
+    blast_radius: Severs active application, SMB, SSH, and RDP connections on the host; critical servers require failover confirmation prior to isolation.
+    rollback_prerequisites:
+      - Capture volatile memory and forensic triage package before release
+      - Verify no persistence mechanisms or unauthorized scheduled tasks remain
+      - Confirm host health checks and patch baseline before lifting quarantine
+    estimated_disruption: High (host offline)
+
+  - id: PB-ROTATE-KEYS
+    title: Rotate Cloud IAM & API Credentials
+    action_type: rotate_keys
+    tactics:
+      - Privilege Escalation
+      - Exfiltration
+    target_entity: resource
+    severity_floor: medium
+    approval_required: true
+    description: Disable exposed access keys, rotate secrets referenced in the incident subgraph, and issue short-lived STS credentials.
+    blast_radius: Breaks workloads still referencing the revoked static key until secrets manager propagation completes.
+    rollback_prerequisites:
+      - Inventory downstream services consuming the secret key
+      - Stage replacement key in secret manager before disabling legacy key
+      - Monitor error rates across dependent microservices for 15 minutes
+    estimated_disruption: Medium (credential cutover)
+
+  - id: PB-BLOCK-IP
+    title: Block External Source IP at Edge/WAF
+    action_type: block_ip
+    tactics:
+      - Initial Access
+      - Exfiltration
+    target_entity: ip
+    severity_floor: medium
+    approval_required: true
+    description: Add temporary deny rule (24h TTL) at WAF/egress firewall for the malicious external IP address.
+    blast_radius: Blocks traffic from the single external IP; verify IP is not a corporate egress NAT, partner VPN, or CDN shared range.
+    rollback_prerequisites:
+      - Validate IP ownership against corporate allowlist and ASN registry
+      - Confirm rule TTL is set for automatic review expiration
+      - Document change ticket ID for firewall policy removal if benign
+    estimated_disruption: Low (single IP deny)

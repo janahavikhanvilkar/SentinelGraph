@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinelgraph.local/schemas/ocsf-event.json",
+  "title": "SentinelGraph OCSF Event Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "timestamp",
+    "source",
+    "category",
+    "entities",
+    "attributes"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 128
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "minLength": 19
+    },
+    "source": {
+      "type": "string",
+      "enum": ["cloud", "endpoint", "web", "database", "idp"]
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "authentication",
+        "iam_change",
+        "api_activity",
+        "process_activity",
+        "network_activity",
+        "file_activity",
+        "http_request",
+        "database_query",
+        "data_transfer"
+      ]
+    },
+    "entities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "user": {
+          "type": ["string", "null"],
+          "pattern": "^user:[a-z0-9._-]+$"
+        },
+        "host": {
+          "type": ["string", "null"],
+          "pattern": "^host:[a-z0-9._-]+$"
+        },
+        "ip": {
+          "type": ["string", "null"],
+          "pattern": "^ip:[0-9a-fA-F.:]+$"
+        },
+        "process": {
+          "type": ["string", "null"],
+          "pattern": "^process:[a-z0-9._/:\\\\-]+$"
+        },
+        "resource": {
+          "type": ["string", "null"],
+          "pattern": "^resource:[a-z0-9._/:@#=-]+$"
+        }
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "action": { "type": "string" },
+        "outcome": { "type": "string", "enum": ["success", "failure", "blocked", "unknown"] },
+        "severity_hint": { "type": "string" },
+        "geo_country": { "type": "string" },
+        "asn": { "type": "string" },
+        "bytes_out": { "type": "number", "minimum": 0 },
+        "bytes_in": { "type": "number", "minimum": 0 },
+        "status_code": { "type": ["integer", "null"] },
+        "user_agent": { "type": "string" },
+        "command_line": { "type": "string" },
+        "parent_process": { "type": "string" },
+        "target_host": { "type": "string" },
+        "dst_ip": { "type": "string" },
+        "dst_port": { "type": ["integer", "null"] },
+        "query_fingerprint": { "type": "string" },
+        "rows_returned": { "type": ["integer", "null"] },
+        "auth_method": { "type": "string" },
+        "mfa_used": { "type": ["boolean", "null"] },
+        "privilege_delta": { "type": "string" },
+        "raw_user": { "type": "string" },
+        "raw_host": { "type": "string" },
+        "asset_criticality": { "type": "number", "minimum": 0, "maximum": 1 },
+        "http_path": { "type": "string" },
+        "http_method": { "type": "string" },
+        "waf_rule": { "type": "string" },
+        "error_code": { "type": "string" },
+        "session_id": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  }
+}

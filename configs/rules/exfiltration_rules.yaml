@@ -1,0 +1,106 @@
+rules:
+  - id: EX-001
+    title: Large Outbound Data Transfer
+    source: cloud
+    category: data_transfer
+    mitre_tactic: Exfiltration
+    mitre_technique: T1567
+    severity: high
+    score: 0.87
+    type: numeric_threshold
+    params:
+      field: attributes.bytes_out
+      min_value: 25000000
+    description: Single outbound cloud storage or network transfer exceeded the high-volume exfiltration threshold (25 MB).
+    reason_codes:
+      - high_volume_egress
+      - cloud_data_exfil
+
+  - id: EX-002
+    title: Bulk Database Extraction Query
+    source: database
+    category: database_query
+    mitre_tactic: Exfiltration
+    mitre_technique: T1005
+    severity: high
+    score: 0.81
+    type: numeric_threshold
+    params:
+      field: attributes.rows_returned
+      min_value: 5000
+    description: Database query extracted an unusually large result set (>= 5,000 rows) consistent with bulk staging.
+    reason_codes:
+      - bulk_db_export
+      - high_row_count
+
+  - id: EX-003
+    title: Sensitive Database Table Dump Pattern
+    source: database
+    category: database_query
+    mitre_tactic: Exfiltration
+    mitre_technique: T1213
+    severity: high
+    score: 0.78
+    type: field_match
+    conditions:
+      contains_any:
+        attributes.query_fingerprint:
+          - "pg_dump"
+          - "select * from customers"
+          - "select * from payroll"
+          - "select * from credentials"
+          - "select * from api_keys"
+          - "into outfile"
+          - "copy (select"
+          - "export_all"
+    description: Database query matches full-table export or credential/PII table dump signature.
+    reason_codes:
+      - sensitive_table_dump
+      - sql_export_signature
+
+  - id: EX-004
+    title: High-Volume Web Upload or Archive Exfiltration
+    source: web
+    category: http_request
+    mitre_tactic: Exfiltration
+    mitre_technique: T1041
+    severity: high
+    score: 0.83
+    type: numeric_threshold
+    params:
+      field: attributes.bytes_out
+      min_value: 15000000
+    description: Outbound HTTP request or WAF egress exceeded 15 MB toward an external destination.
+    reason_codes:
+      - http_egress_spike
+      - archive_exfil
+
+  - id: EX-005
+    title: Web Application Exploitation or Path Traversal
+    source: web
+    category: http_request
+    mitre_tactic: Initial Access
+    mitre_technique: T1190
+    severity: high
+    score: 0.80
+    type: field_match
+    conditions:
+      contains_any:
+        attributes.http_path:
+          - "../"
+          - "union+select"
+          - "/.env"
+          - "/admin/export"
+          - "actuator/heapdump"
+          - "api/v1/debug"
+          - "/wp-login"
+        attributes.waf_rule:
+          - "SQLI"
+          - "RCE"
+          - "PATH_TRAVERSAL"
+          - "SSRF"
+          - "CRED_STUFF"
+    description: Web/WAF telemetry observed exploitation signature, SSRF, SQLi, or traversal attempt.
+    reason_codes:
+      - web_exploit_probe
+      - waf_signature_hit

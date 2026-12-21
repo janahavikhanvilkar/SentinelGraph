@@ -1,0 +1,125 @@
+rules:
+  - id: CL-001
+    title: IAM Privilege Escalation or Role Assumption Chain
+    source: cloud
+    category: iam_change
+    mitre_tactic: Privilege Escalation
+    mitre_technique: T1098
+    severity: high
+    score: 0.88
+    type: field_match
+    conditions:
+      contains_any:
+        attributes.action:
+          - "AttachRolePolicy"
+          - "PutRolePolicy"
+          - "AttachUserPolicy"
+          - "UpdateAssumeRolePolicy"
+          - "CreateAccessKey"
+          - "PassRole"
+          - "AssumeRole"
+        attributes.privilege_delta:
+          - "AdministratorAccess"
+          - "admin"
+          - "iam:*"
+          - "full_access"
+          - "privileged_role"
+    description: Cloud IAM policy or access key modification expanded permissions or attached administrative privileges.
+    reason_codes:
+      - iam_policy_escalation
+      - privileged_role_change
+
+  - id: CL-002
+    title: Cloud Audit Logging Evasion or Tampering
+    source: cloud
+    category: api_activity
+    mitre_tactic: Privilege Escalation
+    mitre_technique: T1562.008
+    severity: high
+    score: 0.90
+    type: field_match
+    conditions:
+      contains_any:
+        attributes.action:
+          - "StopLogging"
+          - "DeleteTrail"
+          - "UpdateTrail"
+          - "DisableAlarmActions"
+          - "DeleteFlowLogs"
+    description: Attempt to disable, modify, or delete cloud audit trail telemetry.
+    reason_codes:
+      - defense_evasion
+      - audit_log_tampering
+
+  - id: CL-003
+    title: Secrets Enumeration or Sensitive API Recon
+    source: cloud
+    category: api_activity
+    mitre_tactic: Execution
+    mitre_technique: T1552.005
+    severity: medium
+    score: 0.72
+    type: field_match
+    conditions:
+      contains_any:
+        attributes.action:
+          - "GetSecretValue"
+          - "ListSecrets"
+          - "GetParameter"
+          - "GetParametersByPath"
+          - "ListAccessKeys"
+          - "GetSessionToken"
+      equals:
+        attributes.outcome: success
+    description: Sensitive cloud secret manager or parameter store retrieval executed.
+    reason_codes:
+      - cloud_secret_read
+      - sensitive_api_enum
+
+  - id: CL-004
+    title: Cross-Account Snapshot or Bucket Policy Exposure
+    source: cloud
+    category: data_transfer
+    mitre_tactic: Exfiltration
+    mitre_technique: T1537
+    severity: high
+    score: 0.86
+    type: field_match
+    conditions:
+      contains_any:
+        attributes.action:
+          - "ModifySnapshotAttribute"
+          - "PutBucketPolicy"
+          - "CreateBucketReplication"
+          - "CopyObjectExternal"
+          - "GetObjectBulk"
+          - "PutObjectExternal"
+    description: Cloud storage policy, snapshot sharing, or cross-account copy enables external data access.
+    reason_codes:
+      - external_cloud_share
+      - cloud_exfil_prep
+
+  - id: CL-005
+    title: Cloud Lateral Role Hop
+    source: cloud
+    category: api_activity
+    mitre_tactic: Lateral Movement
+    mitre_technique: T1550.001
+    severity: medium
+    score: 0.74
+    type: field_match
+    conditions:
+      contains_any:
+        attributes.action:
+          - "AssumeRoleWithWebIdentity"
+          - "AssumeRoleCrossAccount"
+          - "FederateSession"
+          - "GetCallerIdentityPivot"
+        attributes.privilege_delta:
+          - "cross_account"
+          - "service_pivot"
+          - "lateral_role"
+    description: Identity pivoted across cloud accounts or workload roles via federated assumption.
+    reason_codes:
+      - role_pivot
+      - cross_account_lateral

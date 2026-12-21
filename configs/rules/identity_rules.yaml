@@ -1,0 +1,98 @@
+rules:
+  - id: ID-001
+    title: Impossible Travel Authentication
+    source: idp
+    category: authentication
+    mitre_tactic: Initial Access
+    mitre_technique: T1078
+    severity: high
+    score: 0.86
+    type: impossible_travel
+    params:
+      max_window_minutes: 60
+      require_success: true
+    description: Successful login from a new country shortly after an authenticated session from a different country for the same user.
+    reason_codes:
+      - impossible_travel
+      - geo_velocity_anomaly
+
+  - id: ID-002
+    title: Credential Stuffing Followed by Success
+    source: idp
+    category: authentication
+    mitre_tactic: Initial Access
+    mitre_technique: T1110.004
+    severity: high
+    score: 0.82
+    type: threshold_sequence
+    params:
+      failure_outcome: failure
+      min_failures: 4
+      window_minutes: 30
+      require_subsequent_success: true
+    description: Repeated authentication failures against an identity followed by a successful sign-in inside a short window.
+    reason_codes:
+      - brute_force_burst
+      - auth_failure_then_success
+
+  - id: ID-003
+    title: Legacy or Unprotected MFA Sign-in from External ASN
+    source: idp
+    category: authentication
+    mitre_tactic: Initial Access
+    mitre_technique: T1078.004
+    severity: medium
+    score: 0.64
+    type: field_match
+    conditions:
+      equals:
+        attributes.outcome: success
+        attributes.mfa_used: false
+      not_in:
+        attributes.asn: ["AS64500", "AS64501", "AS15169"]
+      contains_any:
+        attributes.action: ["login", "token_issue", "sso_login", "oauth_consent"]
+    description: External ASN authentication completed without MFA enforcement.
+    reason_codes:
+      - mfa_absent
+      - external_asn_login
+
+  - id: ID-004
+    title: Phishing OAuth Token Replay
+    source: idp
+    category: authentication
+    mitre_tactic: Initial Access
+    mitre_technique: T1566.002
+    severity: high
+    score: 0.78
+    type: field_match
+    conditions:
+      equals:
+        attributes.outcome: success
+      contains_any:
+        attributes.action: ["oauth_consent", "device_code_auth", "refresh_token_replay"]
+        attributes.user_agent: ["python-requests", "curl/", "go-http-client", "evilginx", "headless"]
+    description: OAuth or device-code authentication completed using a non-browser or scripted user agent.
+    reason_codes:
+      - scripted_oauth_client
+      - suspicious_token_grant
+
+  - id: ID-005
+    title: Password Spraying Across Multiple Accounts
+    source: idp
+    category: authentication
+    mitre_tactic: Initial Access
+    mitre_technique: T1110.003
+    severity: medium
+    score: 0.70
+    type: distinct_entity_threshold
+    params:
+      group_by: ip
+      distinct_field: user
+      min_distinct: 3
+      window_minutes: 45
+      outcome: failure
+    description: Single source IP failed authentication against multiple distinct user accounts within a bounded window.
+    reason_codes:
+      - password_spray
+      - multi_account_failures

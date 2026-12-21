@@ -1,0 +1,142 @@
+rules:
+  - id: EP-001
+    title: Suspicious Encoded or Scripted Execution
+    source: endpoint
+    category: process_activity
+    mitre_tactic: Execution
+    mitre_technique: T1059
+    severity: high
+    score: 0.80
+    type: field_match
+    conditions:
+      contains_any:
+        attributes.command_line:
+          - "-enc "
+          - "-encodedcommand"
+          - "frombase64string"
+          - "invoke-expression"
+          - "iex("
+          - "curl -fsSL"
+          - "wget -qO-"
+          - "python3 -c"
+          - "/dev/tcp/"
+          - "mimikatz"
+          - "lsass"
+          - "procdump"
+          - "rundll32"
+          - "certutil -urlcache"
+    description: Process command line matches encoded execution, in-memory downloader, or credential dumping tooling patterns.
+    reason_codes:
+      - encoded_command
+      - suspicious_lolbin
+
+  - id: EP-002
+    title: Credential Store or Keyring Harvesting
+    source: endpoint
+    category: process_activity
+    mitre_tactic: Execution
+    mitre_technique: T1003
+    severity: high
+    score: 0.85
+    type: field_match
+    conditions:
+      contains_any:
+        attributes.command_line:
+          - "sekurlsa"
+          - "/etc/shadow"
+          - "aws/credentials"
+          - "ssh/id_rsa"
+          - "vault read"
+          - "keychain dump"
+          - "ntds.dit"
+          - "comsvcs.dll"
+          - "reg save hklm\\sam"
+    description: Command accesses OS credential stores, SAM/LSASS dumps, SSH keys, or cloud credential files.
+    reason_codes:
+      - credential_access
+      - secret_store_read
+
+  - id: EP-003
+    title: Local Privilege Escalation Indicator
+    source: endpoint
+    category: process_activity
+    mitre_tactic: Privilege Escalation
+    mitre_technique: T1548
+    severity: high
+    score: 0.84
+    type: field_match
+    conditions:
+      contains_any:
+        attributes.command_line:
+          - "sudo su -"
+          - "chmod u+s"
+          - "usermod -aG sudo"
+          - "net localgroup administrators"
+          - "pkexec"
+          - "secedit"
+          - "sudo -u root"
+        attributes.privilege_delta:
+          - "admin"
+          - "root"
+          - "system"
+          - "domain_admin"
+    description: Endpoint command modified privileged group membership or elevated execution context to root/SYSTEM/admin.
+    reason_codes:
+      - privilege_escalation
+      - elevated_context
+
+  - id: EP-004
+    title: Lateral Movement Remote Execution
+    source: endpoint
+    category: network_activity
+    mitre_tactic: Lateral Movement
+    mitre_technique: T1021
+    severity: high
+    score: 0.79
+    type: field_match
+    conditions:
+      in:
+        attributes.dst_port: [22, 445, 3389, 5985, 5986, 135]
+      contains_any:
+        attributes.action:
+          - "remote_exec"
+          - "smb_session"
+          - "winrm_exec"
+          - "ssh_lateral"
+          - "rdp_pivot"
+          - "psexec"
+          - "wmi_exec"
+    description: Remote administrative protocol session initiated between internal hosts matching lateral pivot behavior.
+    reason_codes:
+      - lateral_remote_exec
+      - internal_pivot
+
+  - id: EP-005
+    title: Web Shell or Suspicious Child Process Spawn
+    source: endpoint
+    category: process_activity
+    mitre_tactic: Execution
+    mitre_technique: T1505.003
+    severity: medium
+    score: 0.72
+    type: field_match
+    conditions:
+      contains_any:
+        attributes.parent_process:
+          - "nginx"
+          - "apache2"
+          - "httpd"
+          - "w3wp.exe"
+          - "java"
+          - "node"
+      in:
+        entities.process:
+          - "process:bash"
+          - "process:sh"
+          - "process:powershell.exe"
+          - "process:cmd.exe"
+          - "process:whoami"
+    description: Network-facing service process spawned an interactive shell or reconnaissance utility.
+    reason_codes:
+      - service_spawns_shell
+      - suspicious_lineage
