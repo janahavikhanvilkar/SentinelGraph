@@ -54,46 +54,94 @@ SentinelGraph/
 
 ## Run Locally
 
-The app runs entirely on your machine: the API uses SQLite and the frontend is served by Vite. It does not require Docker or an external database for the default setup.
+These steps are for **Windows PowerShell** (for example, the VS Code terminal).
 
-- **Windows:** follow the complete [Windows local setup guide](docs/RUN_LOCALLY_WINDOWS.md).
-- **Quick start:** if Python 3.11+, Node.js, and npm are already installed, use the commands below.
+### Prerequisites
 
-### Quick start
+- [Python](https://www.python.org/downloads/) 3.11 or newer
+- [Node.js](https://nodejs.org/) (includes npm)
+- [Git](https://git-scm.com/)
 
-Backend terminal (from the project folder):
+Check your installed versions:
+
+```powershell
+py -3.11 --version
+node --version
+npm --version
+```
+
+If you have a newer Python version, replace `-3.11` with your version in the commands.
+
+### 1. Clone the repository
+
+```powershell
+git clone https://github.com/<your-username>/SentinelGraph.git
+cd SentinelGraph
+```
+
+Make sure you're in the folder that contains `pyproject.toml` and `frontend`.
+
+### 2. Create and activate a virtual environment
 
 ```powershell
 py -3.11 -m venv .venv
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
+& .\.venv\Scripts\Activate.ps1
+```
+
+The prompt should now start with `(.venv)`.
+
+> If activation is blocked, skip it and use `.\.venv\Scripts\python.exe` in place of `python` in the steps below.
+
+### 3. Install backend dependencies
+
+```powershell
 python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
-Copy-Item .env.example .env
+```
+
+### 4. Set up environment variables
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Open `.env` and fill in any values your setup needs.
+
+### 5. Start the backend
+
+```powershell
 python -m uvicorn services.api.app:app --reload --env-file .env --host 127.0.0.1 --port 8000
 ```
 
-Frontend terminal (from the project folder):
+Wait for `Application startup complete.` The API runs at http://127.0.0.1:8000. Keep this terminal open.
+
+### 6. Start the frontend
+
+Open a **second terminal** in the project root:
 
 ```powershell
 cd frontend
 npm install
-npm run dev
+npm run dev -- --host 127.0.0.1
 ```
 
-Open `http://localhost:5173`. The API is at `http://127.0.0.1:8000` and interactive API documentation is at `http://127.0.0.1:8000/docs`. Vite proxies API and WebSocket requests to the local backend.
+Open the local URL shown in the terminal.
 
-Keep both terminals open while using the app. Narration uses a deterministic local template by default; leave `LLM_API_KEY` unset to keep runtime offline.
+### Running it again
 
-### 3. Public Dataset Validation Adapters
+Backend (first terminal, from the project root):
 
-Validate the `IsolationForest` behavioral feature pipeline against external public logs:
-
-```bash
-python -m eval.benchmark_public --cic-csv /path/to/CIC-IDS2017.csv --max-rows 5000
-python -m eval.benchmark_public --lanl-auth /path/to/auth.txt --max-rows 5000
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn services.api.app:app --reload --env-file .env --host 127.0.0.1 --port 8000
 ```
 
+Frontend (second terminal, from the project root):
+
+```powershell
+cd frontend
+npm run dev -- --host 127.0.0.1
+```
 ## Environment Variables
 
 | Variable | Default | Purpose |
